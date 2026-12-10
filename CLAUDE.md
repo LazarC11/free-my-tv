@@ -186,8 +186,11 @@ entries; its system pieces are in `PROTECTED`. USB debugging opens ADB on 5555 t
   fetches the forecast again when the city changed).
   To check for newer APIs, compile against `platforms/android-26/android.jar`: only AGSL (`RuntimeShader`, guarded
   by a try/catch), `BitmapShader.setFilterMode` (guarded), `Recording.Node` and `Ui.Weighted` (the Android 9 font weight) should come up.
-- The home screen is drawn by hand on one Canvas (`HomeView`), in clear liquid glass (`Glass`: no blur, the
-  background seen through, a thin rim and light inside the edge). A glass pill on the left (the side bar: the brand's
+- The home screen is drawn by hand on one Canvas (`HomeView`), on see-through panels (`Glass.Panel`: a translucent
+  fill, Settings › Home screen › Transparency). Settings › Home screen › Glass › *Liquid glass* draws them with
+  `LiquidGlass` instead: an AGSL port of Liquid Glass UI's clear glass (github.com/bilalgursen/liquid-glass, MIT; its
+  notice ships in `assets/licenses/`), Android 13+ only and plain over a live input (the TvView under the home screen
+  can't be read). A pill on the left (the side bar: the brand's
   logo from `assets/brand/`, Home, Live TV, the inputs, the maker's screens, Settings; `HomeApps.rail`, edited in
   Settings › Side Bar) opens into a panel with ←. The clock is glass digits at the top right (`Glass.clock`, made once
   a minute in the background), with the weather to its left. The shelf is a centered glass dock of square tiles

@@ -467,6 +467,9 @@ public class SettingsActivity extends Activity implements SettingsHost {
                     out.add(row(K_VALUE, "theme", Ui.tr("Theme"),
                             theme.equals("light") ? Ui.tr("Light") : theme.equals("dark") ? Ui.tr("Dark") : Ui.tr("Automatic")));
                     out.add(toggle("sounds", Ui.tr("Navigation sounds"), Prefs.sounds()));
+                    if (LiquidGlass.available()) {
+                        out.add(row(K_VALUE, "glass", Ui.tr("Glass"), Prefs.liquidGlass() ? Ui.tr("Liquid glass") : Ui.tr("glass|Plain")));
+                    }
                     out.add(row(K_VALUE, "transparency", Ui.tr("Transparency"), Prefs.transparency() + "%"));
                     break;
                 }
@@ -751,6 +754,7 @@ public class SettingsActivity extends Activity implements SettingsHost {
                     break;
                 }
                 case "sounds": Prefs.setSounds(!Prefs.sounds()); break;
+                case "glass": Prefs.setLiquidGlass(!Prefs.liquidGlass()); break;
                 case "transparency": {
                     // Steps of 10; OK past 100% starts again at 0%.
                     int next = Prefs.transparency() + 10 * dir;
@@ -951,7 +955,7 @@ public class SettingsActivity extends Activity implements SettingsHost {
                 DailyPhoto.refresh(c, true);
                 int n = 0;
                 for (String[] p : DailyPhoto.list(c)) if (!p[2].isEmpty()) n++;
-                final String done = n + " " + Ui.tr("photos ready");
+                final String done = Ui.plural("plural|one:{n} photo|other:{n} photos", n);
                 handler.post(() -> {
                     photoStatus = done;
                     invalidate();

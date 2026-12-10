@@ -105,6 +105,7 @@ final class HomeView extends View implements Choreographer.FrameCallback, HomeDa
     private final LauncherApps launcherApps;
     private final Spoken spoken;
     private final Glass.Panel glass = new Glass.Panel();
+    private boolean liquidGlass;
     private final boolean tcl = brandIs("TCL");
 
     private float k = 1;
@@ -641,6 +642,7 @@ final class HomeView extends View implements Choreographer.FrameCallback, HomeDa
     private void reload() {
         final Context c = getContext().getApplicationContext();
         glass.opacity = 1 - Prefs.transparency() / 100f;
+        liquidGlass = Prefs.liquidGlass();
         long up = SystemClock.uptimeMillis();
         final boolean fresh = appsStale || Prefs.version != appsVersion || Ui.generation != appsGeneration || up - appsAt > 10 * 60_000L;
         if (fresh) {
@@ -1377,6 +1379,12 @@ final class HomeView extends View implements Choreographer.FrameCallback, HomeDa
         if (w == 0 || clockFont == null) return;
         float scroll = page.value, gone = Ui.clamp(scroll / (500 * k));
         drawBackground(c, gone);
+        // Liquid glass bends the photo behind it; over a live input (a TvView under this view) the panels stay plain.
+        glass.liquid = liquidGlass && inputLive.value < 0.01f;
+        glass.soft = backing == null ? null : backing.blurred;
+        glass.soft2 = incoming == null ? null : incoming.blurred;
+        glass.gone = gone;
+        glass.shiftY = -scroll;
         int save = c.save();
         c.translate(0, -scroll);
         float m = Ui.clamp(music.value);
@@ -1387,6 +1395,7 @@ final class HomeView extends View implements Choreographer.FrameCallback, HomeDa
         drawShelf(c, m);
         if (scroll > 1) drawRows(c, scroll);
         c.restoreToCount(save);
+        glass.shiftY = 0;
         // The clock and the weather fade as the page scrolls, so they never sit on the rows.
         float clockAlpha = 1 - Ui.clamp(scroll / (240 * k));
         if (clockAlpha > 0.01f) drawClock(c, clockAlpha);
@@ -2087,7 +2096,7 @@ final class HomeView extends View implements Choreographer.FrameCallback, HomeDa
         c.drawText(Ui.tr("Weather"), x, top + 30 * k, sectionPaint);
         float pl = x - 26 * k, pt = top + 56 * k, pr = pl + 1482 * k;
         rect.set(pl, pt, pr, pt + WEATHER_H * k);
-        glass.draw(c, rect, 48 * k, null, null, 0, w, h, 1);
+        glass.draw(c, rect, 48 * k, bg(), bg2(), incoming == null ? 0 : fadeT(), w, h, 1);
         fill.setShader(null);
         fill.setColor(0x26000000);
         c.drawRoundRect(rect, 48 * k, 48 * k, fill);

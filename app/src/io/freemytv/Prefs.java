@@ -168,6 +168,10 @@ final class Prefs {
         version++;
     }
 
+    /** The panels in liquid glass (Android 13+; LiquidGlass) instead of plain see-through ones. */
+    static boolean liquidGlass() { return sp().getBoolean("liquidGlass", false); }
+    static void setLiquidGlass(boolean on) { put("liquidGlass", on); }
+
     /** The home screen's soft click when moving and opening. */
     static boolean sounds() { return sp().getBoolean("sounds", true); }
     static void setSounds(boolean on) { put("sounds", on); }

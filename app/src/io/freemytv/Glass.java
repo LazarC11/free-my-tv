@@ -14,7 +14,8 @@ import android.graphics.Shader;
 
 /**
  *  - clock(): the clock's digits in clear glass, as the iPhone's lock screen clock (made once a minute in software);
- *  - Panel: a plain see-through panel (the side bar, the shelf, the weather): a translucent fill, a hairline edge.
+ *  - Panel: a see-through panel (the side bar, the shelf, the weather): a translucent fill and a hairline edge, or
+ *    liquid glass (LiquidGlass) when it is picked.
  */
 final class Glass {
     private Glass() {}
@@ -119,9 +120,29 @@ final class Glass {
             edge.setStyle(Paint.Style.STROKE);
         }
 
-        /** The panel at `rect`, faded by `alpha`. The background arguments are unused (kept for the callers). */
+        /**
+         * Liquid glass instead (Settings › Home screen › Glass, Android 13+): set by the screen that draws, with the
+         * backgrounds' soft copies, how far the canvas is moved down from the screen and how far the background has
+         * blurred and darkened (`gone`).
+         */
+        boolean liquid;
+        Bitmap soft, soft2;
+        float shiftY, gone;
+        private LiquidGlass lens;
+
+        /**
+         * The panel at `rect`, faded by `alpha`: over `bg` (and `bg2` fading in by `mix`) in liquid glass, else plain
+         * (also without a background, as in the settings).
+         */
         void draw(Canvas c, RectF rect, float radius, Bitmap bg, Bitmap bg2, float mix, int screenW, int screenH, float alpha) {
             if (alpha <= 0.002f) return;
+            if (liquid && bg != null && c.isHardwareAccelerated() && LiquidGlass.available()) {
+                if (lens == null) lens = new LiquidGlass();
+                float tint = 0.4f * opacity;   // clear glass: the Transparency setting tints it less
+                lens.draw(c, rect, radius, bg, soft, screenW, screenH, k, shiftY, gone, FILL, tint, true, alpha);
+                if (bg2 != null && mix > 0) lens.draw(c, rect, radius, bg2, soft2, screenW, screenH, k, shiftY, gone, FILL, tint, false, alpha * mix);
+                return;
+            }
             fill.setColor(Ui.alpha(FILL, opacity * alpha));
             c.drawRoundRect(rect, radius, radius, fill);
             edge.setStrokeWidth(Math.max(1, 1.2f * k));
